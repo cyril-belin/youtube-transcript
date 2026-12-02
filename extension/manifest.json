@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Transcript",
+  "version": "1.0.0",
+  "description": "Retrieve YouTube video transcripts with yt-dlp, translate them into French or any language, and download clean Markdown.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArQgFzuxCia8ec0iIoWidgQCAkYyJWobQa+36hs2j/KO4MK3AKCAgA83NbZQ43yLXaZs3sREijqIcIzMu9dyIywduPq6tMpRYSl1HMftOOsiFKJ4Vwd/Gv/roEv/3awD+lqbqteMt0RszkPLG0dc4+0UG86KDoTs5QgI29XZuyYbnkQ2fJzm59vs0SszuwNmE9cVeHGPn0ISlhex7zCc4Ykc4GzC9UyLGZOST5t49a+bquO5o7MZ/KaydcDtTL9S6BBFvzNvtcBeS0m6oHSkSwZrlgCjzxqajda2OxN9J8zqhNu23aprxnwdKT9hegJ/eQVPVOXZCFoMB8rBH138ZnwIDAQAB",
+  "permissions": [
+    "activeTab",
+    "downloads",
+    "nativeMessaging",
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "YouTube Transcript",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

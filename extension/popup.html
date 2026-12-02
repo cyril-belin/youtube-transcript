@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Transcript</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M8 6.5L17 12L8 17.5V6.5Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="brand-name">YouTube Transcript</span>
+      </div>
+      <span id="status-pill" class="status-pill">Checking</span>
+    </header>
+
+    <!-- Non-YouTube Empty State -->
+    <section id="empty-state" class="card empty-state hidden">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="4"/>
+          <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+      <p class="empty-title">Open a YouTube video</p>
+      <p class="empty-desc">Navigate to any YouTube video or Short, then click this button to extract and translate its transcript to Markdown.</p>
+    </section>
+
+    <!-- Active Video Section -->
+    <main id="video-section" class="main hidden">
+      <div class="card video-card">
+        <div class="video-label">CURRENT VIDEO</div>
+        <h1 id="video-title" class="video-title">Loading video…</h1>
+        <div id="video-url" class="video-url">youtube.com</div>
+      </div>
+
+      <div class="control-group">
+        <label for="language-select" class="control-label">Target language</label>
+        <div class="select-wrap">
+          <select id="language-select" class="select">
+            <option value="fr">Français (French)</option>
+            <option value="en">English</option>
+            <option value="es">Español (Spanish)</option>
+            <option value="de">Deutsch (German)</option>
+            <option value="it">Italiano (Italian)</option>
+            <option value="pt">Português (Portuguese)</option>
+            <option value="nl">Nederlands (Dutch)</option>
+            <option value="ja">日本語 (Japanese)</option>
+            <option value="zh-CN">中文 (Chinese)</option>
+            <option value="ko">한국어 (Korean)</option>
+            <option value="ar">العربية (Arabic)</option>
+            <option value="ru">Русский (Russian)</option>
+            <option value="original">Original (No translation)</option>
+          </select>
+          <svg class="select-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Primary Action -->
+      <button id="extract-btn" class="btn-primary" type="button">
+        <svg class="btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        <span id="extract-btn-label">Download Transcript (.md)</span>
+      </button>
+
+      <!-- Progress Indicator -->
+      <section id="progress-panel" class="card progress-panel hidden" aria-live="polite">
+        <div class="progress-header">
+          <span id="progress-message" class="progress-message">Fetching transcript…</span>
+          <span id="progress-percent" class="progress-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-bar" class="progress-bar" style="width: 0%"></div>
+        </div>
+        <button id="cancel-btn" class="btn-link" type="button">Cancel</button>
+      </section>
+
+      <!-- Success State -->
+      <section id="success-panel" class="card success-panel hidden" aria-live="polite">
+        <div class="success-head">
+          <div class="success-icon" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+          <div class="success-meta">
+            <div class="success-title">Markdown saved</div>
+            <div id="success-filename" class="success-filename">transcript.md</div>
+          </div>
+        </div>
+        <div id="success-stats" class="success-stats"></div>
+        <div class="success-actions">
+          <button id="copy-btn" class="btn-secondary" type="button">Copy Markdown</button>
+          <button id="redownload-btn" class="btn-secondary" type="button">Save Again</button>
+        </div>
+      </section>
+
+      <!-- Error State -->
+      <section id="error-panel" class="card error-panel hidden" role="alert">
+        <div class="error-title">Could not complete translation</div>
+        <p id="error-message" class="error-message"></p>
+        <div id="error-recovery-actions" class="success-actions hidden">
+          <button id="resume-btn" class="btn-secondary" type="button">Resume</button>
+          <button id="save-original-btn" class="btn-secondary" type="button">Save Original (.md)</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Powered by yt-dlp · No paid APIs</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
