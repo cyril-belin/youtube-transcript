@@ -206,6 +206,29 @@ It removes duplicate lines cleanly.
   assert.strictEqual(guarded.providerStats.google_clients5, 1, 'Should try another provider');
   assert(guarded.transcript.includes('[FR] '), 'Should use the complete translation');
 
+  // clients5 may return several translated segments; joining only the first loses text.
+  const sourceWithSegments = 'A complete sentence about transcription quality. '.repeat(7);
+  const segmented = await translateTranscript(sourceWithSegments, {
+    sourceLang: 'en',
+    targetLang: 'fr',
+    baseRateDelayMs: 0,
+    sleepImpl: async () => {},
+    fetchImpl: async (url, opts) => {
+      if (url.includes('translate.googleapis.com')) {
+        return { ok: false, status: 429, headers: { get: () => null } };
+      }
+      const q = new URLSearchParams(opts.body).get('q');
+      const middle = Math.floor(q.length / 2);
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => [[q.slice(0, middle)], [q.slice(middle)]],
+      };
+    },
+  });
+  assert.strictEqual(segmented.transcript, sourceWithSegments.trim(), 'Must keep all translated segments');
+
   console.log('All unit tests (VTT dedup, store, 429 failover, checkpoint & resume) passed!');
 }
 
