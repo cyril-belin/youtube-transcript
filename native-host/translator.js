@@ -445,6 +445,8 @@ async function translateTranscript(
   if (
     checkpoint &&
     checkpoint.textHash === textHash &&
+    checkpoint.qualityVersion === 1 &&
+    checkpoint.sourceLang === sourceLang &&
     checkpoint.totalChunks === chunks.length &&
     checkpoint.translatedChunks &&
     typeof checkpoint.translatedChunks === 'object'
@@ -464,6 +466,7 @@ async function translateTranscript(
     checkpoint = {
       videoId,
       textHash,
+      qualityVersion: 1,
       sourceLang,
       targetLang,
       targetLabel,
@@ -567,6 +570,9 @@ async function translateTranscript(
         lastRequestAt = Date.now();
         try {
           const result = await provider.translate(chunks[i], sourceLang, targetLang, signal);
+          if (chunks[i].length >= 200 && result.trim().length < chunks[i].length * 0.25) {
+            throw createProviderError(provider.name, 'Translation appears truncated', { retryable: true });
+          }
           translatedChunk = result;
           provider.consecutiveFailures = 0;
           provider.cooldownUntil = 0;
