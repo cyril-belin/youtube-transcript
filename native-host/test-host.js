@@ -102,7 +102,7 @@ It removes duplicate lines cleanly.
           ok: true,
           status: 200,
           headers: { get: () => null },
-          json: async () => ['[FR] ' + q.slice(0, 40)],
+          json: async () => ['[FR] ' + q],
         };
       }
       return { ok: false, status: 503, headers: { get: () => null } };
@@ -142,7 +142,7 @@ It removes duplicate lines cleanly.
           ok: true,
           status: 200,
           headers: { get: () => null },
-          json: async () => [[['[FR-RESUMED] ' + q.slice(0, 40)]]],
+          json: async () => [[['[FR-RESUMED] ' + q]]],
         };
       }
       return { ok: false, status: 500, headers: { get: () => null } };
@@ -170,6 +170,29 @@ It removes duplicate lines cleanly.
   } finally {
     fs.rmSync(tmpStore, { recursive: true, force: true });
   }
+
+  // A 200 response may contain only a fragment of a long chunk.
+  const source = 'A complete sentence about transcription quality and translation accuracy. '.repeat(8);
+  const guarded = await translateTranscript(source, {
+    sourceLang: 'en',
+    targetLang: 'fr',
+    baseRateDelayMs: 0,
+    sleepImpl: async () => {},
+    fetchImpl: async (url, opts) => {
+      const q = new URLSearchParams(opts.body).get('q');
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => url.includes('translate.googleapis.com')
+          ? [[['Only the first sentence.']]]
+          : ['[FR] ' + q],
+      };
+    },
+  });
+  assert.strictEqual(guarded.providerStats.google_gtx, undefined, 'Truncated response must not be checkpointed');
+  assert.strictEqual(guarded.providerStats.google_clients5, 1, 'Should try another provider');
+  assert(guarded.transcript.includes('[FR] '), 'Should use the complete translation');
 
   console.log('All unit tests (VTT dedup, store, 429 failover, checkpoint & resume) passed!');
 }
