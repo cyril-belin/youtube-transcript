@@ -76,7 +76,7 @@ async function runExtractionStage({ url, targetLang, forceExtract = false, signa
   // Reuse immediately preserved original transcript if already extracted on disk
   if (!forceExtract && videoId) {
     const cached = store.loadExtractedTranscript(videoId);
-    if (cached && cached.transcript) {
+    if (cached && cached.transcript && cached.metadata.requestedTargetLang === targetLang) {
       const meta = cached.metadata;
       if (typeof onProgress === 'function') {
         onProgress({
@@ -139,6 +139,7 @@ async function runExtractionStage({ url, targetLang, forceExtract = false, signa
       sourceLang: extracted.sourceLang,
       trackKey: extracted.trackKey,
       isAuto: extracted.isAuto,
+      requestedTargetLang: targetLang,
     },
     transcript: extracted.transcript,
     originalMarkdown,

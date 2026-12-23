@@ -169,7 +169,8 @@ function pickSubtitleTrack(info, targetLang) {
   }
 
   // 4. Fallback to automatic captions: always prefer *-orig (spoken language)
-  const origKey = autoKeys.find((k) => k.toLowerCase().endsWith('-orig'));
+  const origKey = autoKeys.find((k) => k.toLowerCase().endsWith('-orig') && normalizeLangCode(k) === videoLang)
+    || autoKeys.find((k) => k.toLowerCase().endsWith('-orig'));
   if (origKey) {
     const base = normalizeLangCode(origKey);
     return {
@@ -237,10 +238,11 @@ function decodeHtmlEntities(text) {
     '&hellip;': '\u2026',
   };
 
-  return text
+  const decodeOnce = (value) => value
     .replace(/&(?:nbsp|amp|lt|gt|quot|#39|apos|lsquo|rsquo|ldquo|rdquo|mdash|ndash|hellip);/gi, (m) => named[m.toLowerCase()] || m)
     .replace(/&#(\d+);/g, (_, num) => String.fromCodePoint(parseInt(num, 10)))
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)));
+  return decodeOnce(decodeOnce(text));
 }
 
 function cleanCueLine(line) {
@@ -378,7 +380,8 @@ function formatIntoParagraphs(lines) {
   if (!fullText) return '';
 
   // Check if the transcript has sentence punctuation
-  const sentenceMatches = fullText.match(/[^.!?]+[.!?]+(?:\s+|$)/g);
+  const sentenceSpans = [...fullText.matchAll(/[^.!?]+[.!?]+(?:\s*|$)/g)];
+  const sentenceMatches = sentenceSpans.map((match) => match[0]);
   const punctuatedRatio = sentenceMatches
     ? sentenceMatches.join('').length / fullText.length
     : 0;
@@ -405,7 +408,8 @@ function formatIntoParagraphs(lines) {
     }
 
     // Append any trailing unpunctuated tail
-    const consumedLen = sentenceMatches.join('').length;
+    const lastSentence = sentenceSpans[sentenceSpans.length - 1];
+    const consumedLen = lastSentence.index + lastSentence[0].length;
     const tail = fullText.slice(consumedLen).trim();
     if (tail) {
       current = current ? `${current} ${tail}` : tail;
