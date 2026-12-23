@@ -4,7 +4,7 @@ const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { parseAndCleanSubtitles, fetchTranscriptWithYtDlp } = require('./transcript');
+const { parseAndCleanSubtitles, fetchTranscriptWithYtDlp, pickSubtitleTrack } = require('./transcript');
 const { translateTranscript } = require('./translator');
 const { buildMarkdown, sanitizeFilename } = require('./markdown');
 const store = require('./store');
@@ -37,6 +37,18 @@ It removes duplicate lines cleanly.
   assert(!cleaned.includes('<c>'), 'Should not contain VTT tags');
   assert(!cleaned.includes('WEBVTT'), 'Should not contain WEBVTT header');
   assert.strictEqual(cleaned.split('Hello everyone welcome').length - 1, 1, 'Should deduplicate rolling lines');
+
+  // Subtitle punctuation without spaces must not lose the opening sentence or repeat the tail.
+  const dense = parseAndCleanSubtitles('WEBVTT\n\n00:00:00.000 --> 00:00:04.000\nHello!World. Good day. Next sentence. Last one.');
+  assert(dense.startsWith('Hello! World.'), 'Must preserve adjacent punctuated sentences');
+  assert.strictEqual(dense.split('Last one.').length - 1, 1, 'Must not repeat the unpunctuated tail');
+  assert.strictEqual(parseAndCleanSubtitles('WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nThis &amp;amp; that.'), 'This & that.');
+
+  const selected = pickSubtitleTrack({
+    language: 'en',
+    automatic_captions: { 'fr-orig': [{ ext: 'vtt' }], 'en-orig': [{ ext: 'vtt' }] },
+  }, 'fr');
+  assert.strictEqual(selected.key, 'en-orig', 'Prefer video language over another original auto track');
 
   // 2. Markdown & filename
   const md = buildMarkdown({
