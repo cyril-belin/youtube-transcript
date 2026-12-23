@@ -253,8 +253,8 @@ function buildProviders(fetchImpl) {
         if (Array.isArray(data)) {
           if (typeof data[0] === 'string') {
             out = data[0];
-          } else if (Array.isArray(data[0]) && typeof data[0][0] === 'string') {
-            out = data[0][0];
+          } else if (data.every((segment) => Array.isArray(segment) && typeof segment[0] === 'string')) {
+            out = data.map((segment) => segment[0]).join('');
           }
         } else if (data && Array.isArray(data.sentences)) {
           out = data.sentences.map((s) => s.trans || '').join('');
@@ -445,7 +445,7 @@ async function translateTranscript(
   if (
     checkpoint &&
     checkpoint.textHash === textHash &&
-    checkpoint.qualityVersion === 1 &&
+    checkpoint.qualityVersion === 2 &&
     checkpoint.sourceLang === sourceLang &&
     checkpoint.totalChunks === chunks.length &&
     checkpoint.translatedChunks &&
@@ -466,7 +466,7 @@ async function translateTranscript(
     checkpoint = {
       videoId,
       textHash,
-      qualityVersion: 1,
+      qualityVersion: 2,
       sourceLang,
       targetLang,
       targetLabel,
@@ -570,6 +570,9 @@ async function translateTranscript(
         lastRequestAt = Date.now();
         try {
           const result = await provider.translate(chunks[i], sourceLang, targetLang, signal);
+          if (typeof result !== 'string' || !result.trim()) {
+            throw createProviderError(provider.name, 'Empty translation response', { retryable: true });
+          }
           if (chunks[i].length >= 200 && result.trim().length < chunks[i].length * 0.25) {
             throw createProviderError(provider.name, 'Translation appears truncated', { retryable: true });
           }
